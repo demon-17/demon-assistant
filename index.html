@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A working Free Fire guild assistant for roster tracking, fair-play checks, event planning, and recruitment posts." />
+    <meta name="theme-color" content="#101216" />
+    <title>demon assistant</title>
+    <link rel="icon" href="assets/demon-assistant-logo.png" type="image/png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Guild sections">
+        <div class="brand">
+          <img src="assets/demon-assistant-logo.png" alt="" class="brand-mark" />
+          <div>
+            <p class="eyebrow">Free Fire</p>
+            <h1>demon assistant</h1>
+          </div>
+        </div>
+        <nav class="nav-list" aria-label="Primary">
+          <button class="nav-button is-active" data-view="dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></button>
+          <button class="nav-button" data-view="roster"><i data-lucide="users"></i><span>Roster</span></button>
+          <button class="nav-button" data-view="planner"><i data-lucide="calendar-days"></i><span>Planner</span></button>
+          <button class="nav-button" data-view="recruit"><i data-lucide="megaphone"></i><span>Recruit</span></button>
+          <button class="nav-button" data-view="rules"><i data-lucide="shield-check"></i><span>Fair Play</span></button>
+        </nav>
+        <div class="guild-card">
+          <label for="guildUid">Guild UID</label>
+          <input id="guildUid" maxlength="16" inputmode="numeric" />
+          <label for="guildPost">Post</label>
+          <select id="guildPost">
+            <option>Guild Leader</option>
+            <option>Acting Leader</option>
+            <option>Elder</option>
+            <option>Member</option>
+          </select>
+          <label for="guildRegion">Region</label>
+          <select id="guildRegion">
+            <option>India</option>
+            <option>Bangladesh</option>
+            <option>Nepal</option>
+            <option>Middle East</option>
+            <option>Latin America</option>
+            <option>Europe</option>
+            <option>SEA</option>
+          </select>
+          <button class="primary-button guild-enter" id="enterGuild" type="button"><i data-lucide="log-in"></i>Enter</button>
+          <p class="guild-entered" id="guildEnteredStatus">This site tracks only members you add here.</p>
+        </div>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="todayLabel"></p>
+            <h2 id="viewTitle">Guild Command Center</h2>
+          </div>
+          <div class="top-actions">
+            <span class="save-status" id="saveStatus">Saved locally</span>
+            <button class="icon-button" id="resetData" title="Clear guild data"><i data-lucide="rotate-ccw"></i></button>
+            <button class="icon-button" id="exportData" title="Export data"><i data-lucide="download"></i></button>
+            <label class="icon-button file-trigger" title="Import data">
+              <i data-lucide="upload"></i>
+              <input type="file" id="importData" accept="application/json" />
+            </label>
+          </div>
+        </header>
+
+        <section class="view is-visible" id="dashboard" aria-labelledby="dashboard-title">
+          <div class="hero-strip">
+            <div>
+              <p class="eyebrow">Legit growth assistant</p>
+              <h3 id="dashboard-title">Build an active guild without shortcuts.</h3>
+              <p>Track members, push fair-play habits, schedule rooms, and keep recruitment sharp from one quiet dashboard.</p>
+            </div>
+            <div class="rank-meter" aria-label="Guild score">
+              <span id="guildScore">0</span>
+              <small>guild score</small>
+            </div>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric"><span id="memberCount">0</span><small>tracked members</small></article>
+            <article class="metric"><span id="onlineCount">0</span><small>marked online</small></article>
+            <article class="metric"><span id="gloryCount">0</span><small>entered glory</small></article>
+            <article class="metric"><span id="activeCount">0</span><small>active this week</small></article>
+            <article class="metric"><span id="taskCount">0</span><small>open tasks</small></article>
+            <article class="metric"><span id="nextEvent">None</span><small>next event</small></article>
+          </div>
+
+          <section class="panel live-panel" id="liveGuildPanel">
+            <div>
+              <p class="eyebrow">Live guild view</p>
+              <h3 id="liveGuildTitle">Enter guild info, then add real members in Roster.</h3>
+              <p class="sync-note" id="syncNote">Free Fire server sync is not connected. These numbers come from your saved roster in this website.</p>
+            </div>
+            <div class="live-stats">
+              <span><strong id="liveOnlineCount">0</strong>marked online</span>
+              <span><strong id="liveGloryCount">0</strong>entered glory</span>
+            </div>
+            <button class="text-button" id="goRoster" type="button"><i data-lucide="user-plus"></i>Add member</button>
+          </section>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Captain Brief</h3>
+                <button class="text-button" id="copyBrief"><i data-lucide="copy"></i>Copy</button>
+              </div>
+              <pre id="captainBrief"></pre>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Priority Moves</h3>
+                <button class="text-button" id="addSmartTask"><i data-lucide="plus"></i>Add</button>
+              </div>
+              <ul class="task-list" id="priorityMoves"></ul>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="roster" aria-labelledby="roster-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Squad health</p>
+              <h3 id="roster-title">Roster</h3>
+            </div>
+          </div>
+          <form class="form-grid panel" id="memberForm">
+            <label>Name<input name="name" placeholder="Player name" required /></label>
+            <label>Role
+              <select name="role">
+                <option>Rusher</option>
+                <option>Support</option>
+                <option>Sniper</option>
+                <option>IGL</option>
+                <option>All-rounder</option>
+              </select>
+            </label>
+            <label>Rank
+              <select name="rank">
+                <option>Bronze</option>
+                <option>Silver</option>
+                <option>Gold</option>
+                <option>Platinum</option>
+                <option>Diamond</option>
+                <option>Heroic</option>
+                <option>Master</option>
+                <option>Grandmaster</option>
+              </select>
+            </label>
+            <label>Weekly activity
+              <input name="activity" type="number" min="0" max="7" value="4" />
+            </label>
+            <label>K/D
+              <input name="kd" type="number" min="0" step="0.1" value="1.5" />
+            </label>
+            <label>Glory
+              <input name="glory" type="number" min="0" max="999999" value="0" />
+            </label>
+            <label class="check-row"><input name="online" type="checkbox" /> Online now</label>
+            <label class="check-row"><input name="verified" type="checkbox" checked /> Fair-play verified</label>
+            <button class="primary-button" type="submit"><i data-lucide="user-plus"></i>Add member</button>
+          </form>
+          <div class="toolbar">
+            <input id="memberSearch" placeholder="Search roster" />
+            <select id="roleFilter">
+              <option value="all">All roles</option>
+              <option>Rusher</option>
+              <option>Support</option>
+              <option>Sniper</option>
+              <option>IGL</option>
+              <option>All-rounder</option>
+            </select>
+          </div>
+          <div class="roster-grid" id="rosterList"></div>
+          <section class="panel">
+            <div class="panel-heading">
+              <h3>Guild Control Log</h3>
+              <button class="text-button" id="clearKickLog" type="button"><i data-lucide="eraser"></i>Clear</button>
+            </div>
+            <ul class="event-list" id="kickLog"></ul>
+          </section>
+        </section>
+
+        <section class="view" id="planner" aria-labelledby="planner-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Rooms, rushes, reminders</p>
+              <h3 id="planner-title">Planner</h3>
+            </div>
+          </div>
+          <div class="planner-grid">
+            <form class="panel form-stack" id="taskForm">
+              <h3>Add task</h3>
+              <label>Task<input name="title" placeholder="Collect guild tokens" required /></label>
+              <label>Owner<input name="owner" placeholder="Captain / member" /></label>
+              <label>Priority
+                <select name="priority">
+                  <option>High</option>
+                  <option>Medium</option>
+                  <option>Low</option>
+                </select>
+              </label>
+              <button class="primary-button" type="submit"><i data-lucide="list-plus"></i>Add task</button>
+            </form>
+            <form class="panel form-stack" id="eventForm">
+              <h3>Schedule event</h3>
+              <label>Event<input name="title" placeholder="BR ranked push" required /></label>
+              <label>Date<input name="date" type="date" required /></label>
+              <label>Time<input name="time" type="time" required /></label>
+              <button class="primary-button" type="submit"><i data-lucide="calendar-plus"></i>Add event</button>
+            </form>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel">
+              <h3>Tasks</h3>
+              <ul class="task-list" id="taskList"></ul>
+            </section>
+            <section class="panel">
+              <h3>Events</h3>
+              <ul class="event-list" id="eventList"></ul>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="recruit" aria-labelledby="recruit-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Grow clean</p>
+              <h3 id="recruit-title">Recruitment Studio</h3>
+            </div>
+          </div>
+          <div class="recruit-grid">
+            <section class="panel">
+              <h3>Requirements</h3>
+              <div class="slider-row">
+                <label for="minRank">Minimum rank</label>
+                <select id="minRank">
+                  <option>Gold</option>
+                  <option>Platinum</option>
+                  <option>Diamond</option>
+                  <option>Heroic</option>
+                  <option>Master</option>
+                </select>
+              </div>
+              <div class="slider-row">
+                <label for="minActivity">Activity days</label>
+                <input id="minActivity" type="range" min="1" max="7" value="4" />
+                <output id="activityOutput">4</output>
+              </div>
+              <label class="check-row"><input id="micRequired" type="checkbox" checked /> Mic or clear chat calls</label>
+              <label class="check-row"><input id="scrimRequired" type="checkbox" checked /> Scrim-ready attitude</label>
+              <button class="primary-button" id="generateRecruit" type="button"><i data-lucide="wand-sparkles"></i>Generate post</button>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>Recruitment Post</h3>
+                <button class="text-button" id="copyRecruit"><i data-lucide="copy"></i>Copy</button>
+              </div>
+              <textarea id="recruitPost" rows="12"></textarea>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="rules" aria-labelledby="rules-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Legit-only operations</p>
+              <h3 id="rules-title">Fair Play</h3>
+            </div>
+          </div>
+          <div class="rules-grid">
+            <article class="rule-block"><i data-lucide="ban"></i><h4>No cheats</h4><p>No mod menus, config abuse, scripts, emulators used to dodge rules, or paid rank pushing.</p></article>
+            <article class="rule-block"><i data-lucide="message-circle-warning"></i><h4>Report quietly</h4><p>Capture match ID, clip proof if possible, and escalate to captains before public accusations.</p></article>
+            <article class="rule-block"><i data-lucide="handshake"></i><h4>Respect rooms</h4><p>Honor scrim rules, rematch disputes calmly, and never grief allied teams.</p></article>
+            <article class="rule-block"><i data-lucide="badge-check"></i><h4>Verify recruits</h4><p>Check profile consistency, recent activity, behavior, and willingness to play fair before promotion.</p></article>
+          </div>
+          <section class="panel pledge-panel">
+            <h3>Guild Pledge</h3>
+            <p id="pledgeText"></p>
+            <button class="primary-button" id="copyPledge"><i data-lucide="copy-check"></i>Copy pledge</button>
+          </section>
+        </section>
+
+        <footer class="site-footer">
+          <span>demon assistant saves your data in this browser.</span>
+          <span>Use export before changing devices.</span>
+        </footer>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

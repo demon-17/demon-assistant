@@ -1,0 +1,16 @@
+{
+  "name": "demon assistant",
+  "short_name": "demon assistant",
+  "description": "A Free Fire guild assistant for roster tracking, planning, recruitment, and fair-play operations.",
+  "start_url": "/demon-assistant",
+  "display": "standalone",
+  "background_color": "#101216",
+  "theme_color": "#101216",
+  "icons": [
+    {
+      "src": "assets/demon-assistant-logo.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "demon-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A working Free Fire guild assistant website named demon assistant.",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check app.js",
+    "deploy:google": "firebase deploy"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
